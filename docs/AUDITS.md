@@ -32,4 +32,4 @@ kept here because commit messages cite them like any other.
 | `ESIZE-F1` | low | fixed, tick 227 | The README states a file size that nothing measures, correct today at 10 KB |
 | `ETAP-F1` | low | open | Controls shorter than 24 pixels at a phone width |
 | `EFF-F1` | low | fixed, tick 226 | npm run capture resolves ffmpeg off PATH and asks for it only after the browser has launched |
-| `EHEAD-F2` | low | open | The headline in index.html is held against the build and against nothing else |
+| `EHEAD-F2` | low | fixed, tick 236 | The headline in index.html is held against the build and against nothing else |
