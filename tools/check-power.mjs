@@ -41,9 +41,27 @@ if (ev.source.heldOutSentences !== n) {
 }
 
 const drift = []
+/*
+ * How a value is written down for comparison.
+ *
+ * `JSON.stringify` alone was the comparison here, and `JSON.stringify(Infinity)`
+ * is the string "null". So did `NaN`, `-Infinity` and `undefined`: every one of
+ * them compared equal to a committed `null` and this gate called it agreement.
+ *
+ * That is not hypothetical. A mutation campaign on 2026-12-22 changed
+ * `if (d === 0) return null` to `d === 1` in `nNeeded`, which is reachable:
+ * "tag accuracy" has a delta of exactly 0 and a committed `nNeeded` of null.
+ * Without the guard the division is by zero, the answer is Infinity, and this
+ * gate read Infinity and null as the same number. It was the one edit of 40 to
+ * the library that survived, and it survived here rather than there.
+ *
+ * A calculation that blows up has to look different from a calculation that
+ * declined to answer, because the page prints one of them to a reader.
+ */
+const show = (v) => (typeof v === 'number' && !Number.isFinite(v) ? `the number ${String(v)}` : JSON.stringify(v))
 const cmp = (path, a, b) => {
-  if (JSON.stringify(a) !== JSON.stringify(b)) {
-    drift.push(`${path}: committed ${JSON.stringify(a)}, recomputed ${JSON.stringify(b)}`)
+  if (show(a) !== show(b)) {
+    drift.push(`${path}: committed ${show(a)}, recomputed ${show(b)}`)
   }
 }
 

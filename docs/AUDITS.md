@@ -66,3 +66,28 @@ The first mutated the generator while running `npm run check`, which never execu
 The second ran the generator and put back the one file it knew about, leaving `data/meta.json` modified, because the generator appends a run record to it. The gates still passed, so the tool's own "are the gates still green" check said nothing. Green after a campaign does not mean the tree is as it was.
 
 The third snapshotted the files after the baseline run rather than before it, so the snapshot was already of a file the baseline had stamped with today's date, and putting it back preserved a diff the campaign itself had caused. Before anything runs is the only honest moment to record what a file looked like.
+
+## The same campaign against the library, 2026-12-22
+
+`src/lib/power.mjs` is the statistics, imported by the generator and by `check:power` both. 93 single edits, **87 caught, 94%**, and the six survivors cannot be killed by any test against this data.
+
+| id | severity | status | what |
+|---|---|---|---|
+| `EKMUT-F3` | **medium** | fixed, tick 246 | `check:power` compared values with `JSON.stringify(a) !== JSON.stringify(b)`, and `JSON.stringify(Infinity)` is the string `null`. So did `NaN`, `-Infinity` and `undefined`: every one compared equal to a committed `null` and the gate called it agreement. Reachable, not theoretical: changing `if (d === 0) return null` to `d === 1` in `nNeeded` leaves the division by zero in place for "tag accuracy", whose delta is exactly 0 and whose committed `nNeeded` is null. The answer is Infinity and the gate read Infinity and null as the same number. It was the one edit of the first 40 that survived, and it survived in the gate rather than in the library. A calculation that blew up now looks different from one that declined to answer, because the page prints one of them to a reader. |
+
+### The six survivors, each checked rather than assumed
+
+| the edit | why no test can kill it on this data |
+|---|---|
+| `pd <= diff * diff` to `<` at line 81 | Differs only when the two are exactly equal in floating point. Nothing in this data reaches that boundary. |
+| `t >= netRows && t <= n` to `\|\|` at line 93 | The candidates are `[netRows, 50, 100, 200, 500, 1000]` and `n` is 10,578, so `t <= n` is true for every candidate and no candidate is below `netRows`. The filter removes nothing under either operator. |
+| `t <= n` to `t < n` at line 93 | No candidate equals 10,578. |
+| `toFixed(4)` to `toFixed(5)` at line 136 | The four deltas carry two decimals. Rounding to the fourth or fifth place is the same number. |
+| `exactDelta >= exactMde * (1 - 1e-12)` to `>` at line 195 | The tolerance is there precisely so the comparison never turns on exact equality. |
+| `1e-12` to `1e-13` at line 195 | Both tolerances are far below anything this data can distinguish. |
+
+### A correction to how the campaign was run
+
+The first run against this library regenerated the committed file before checking it, `npm run build:input && npm run check`, which is the right command for mutating a generator and the wrong one for mutating a library. The gate's oracle is the committed `evaluation.json`: overwrite it with the mutated library's own output and the gate compares a mutant against itself. That run reported 81% and 18 survivors, 12 of which were artefacts of the configuration rather than of the gates. Run against the committed file, the same 93 edits give 94% and 6.
+
+So the rule, which is not in the borrowed skill because the skill assumes a test suite rather than a committed answer: regenerate when the mutated code is the generator, and never when the mutated code is what the gate itself imports.
