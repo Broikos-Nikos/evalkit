@@ -151,10 +151,23 @@ function boot(): void {
     `discordant pairs; those counts were never recorded, so the conservative unpaired ` +
     `calculation is used and says so.`
 
+  /*
+   * Two dates, because they are two different facts.
+   *
+   * This line used to say the file was "frozen on ${ev.built}", and `built` is
+   * the day `build:input` last ran, not the day anything was frozen. Regenerate
+   * it in a year and the page would say a measurement from September 2026 was
+   * frozen next autumn, in the same sentence as the hash that proves it was
+   * not. The data's own date is `source.measuredAt`; `built` belongs to the
+   * arithmetic. A mutation campaign on 2026-12-22 found `built` reaching this
+   * sentence with nothing checking it at all, which is how the conflation
+   * surfaced.
+   */
   el.footer.textContent =
-    `Computed from data/meta.json, ${(ev.source.bytes / 1024).toFixed(0)} KB frozen on ${ev.built}, ` +
-    `sha256 ${ev.source.sha256.slice(0, 16)}. It is committed because this page quotes another repository ` +
-    `by number, and a quotation of a file that has changed is a claim about a document nobody else has.`
+    `Computed on ${ev.built} from data/meta.json, ${(ev.source.bytes / 1024).toFixed(0)} KB measured on ` +
+    `${ev.source.measuredAt} and committed here, sha256 ${ev.source.sha256.slice(0, 16)}. It is committed because ` +
+    `this page quotes another repository by number, and a quotation of a file that has changed is a claim about ` +
+    `a document nobody else has.`
 
   el.rows.addEventListener('input', draw)
   drawTable()

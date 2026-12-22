@@ -103,6 +103,35 @@ cmp('totals.thresholdOverMeasured', ev.totals.thresholdOverMeasured, headline.ra
 const headlineMetric = METRICS.find(([name]) => name === ev.headlineMetric) ?? METRICS[0]
 cmp('the minimum detectable effect', headline.mde, Number(minimumDetectable(headlineMetric[1], n).toFixed(2)))
 
+/*
+ * The two dates, which nothing used to check.
+ *
+ * A mutation campaign on 2026-12-22 cut `new Date().toISOString().slice(0, 10)`
+ * to `slice(0, 11)` and to `slice(1, 10)` in the generator, and both mutants
+ * survived every gate: a malformed date went into `built`, into the footer and
+ * onto the page, and no gate here could read it. The page prints both dates, so
+ * both are held to being dates, and `built` is held to being on or after the
+ * day the data was measured, because arithmetic cannot run before its input
+ * exists.
+ */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+for (const [name, value] of [
+  ['built', ev.built],
+  ['source.measuredAt', ev.source.measuredAt],
+]) {
+  if (!ISO_DAY.test(String(value))) {
+    fail(`${name} is ${JSON.stringify(value)}, which is not a date`, 'the page prints it in a sentence a reader is asked to trust')
+  } else if (Number.isNaN(Date.parse(value))) {
+    fail(`${name} is ${JSON.stringify(value)}, which is shaped like a date and is not one`)
+  }
+}
+if (ISO_DAY.test(String(ev.built)) && ISO_DAY.test(String(ev.source.measuredAt)) && ev.built < ev.source.measuredAt) {
+  fail(
+    `the figures say they were computed on ${ev.built} from data measured on ${ev.source.measuredAt}`,
+    'the arithmetic cannot have run before the measurement it is arithmetic about',
+  )
+}
+
 if (drift.length > 0) {
   fail(
     `the committed figures disagree with the library in ${drift.length} place${drift.length === 1 ? '' : 's'}`,
