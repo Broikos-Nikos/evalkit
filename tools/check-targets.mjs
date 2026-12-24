@@ -1,0 +1,220 @@
+/**
+ * Everything a reader can press is big enough to press.
+ *
+ *   npm run check:targets     (inside npm run verify, which starts the server)
+ *
+ * `ETAP-F1`, open since tick 193 and measured again at tick 256. This page has
+ * exactly one control, and at 390 by 844 it was 308 by 16:
+ *
+ *     input[data-rows]   308 x 16   how many rows the evaluation is asked about
+ *
+ * Sixteen pixels because that is the track the user agent draws, and the track
+ * is the target: a press anywhere along it moves the thumb. WCAG 2.5.8 AA asks
+ * for 24 by 24. The height now goes on the input rather than on the thumb, so
+ * the control is drawn exactly as before and only the area that accepts a press
+ * changes. Measured either side of that change with `scripts/range-ink.mjs` in
+ * the workspace: the ink is 16 rows tall and 2,516 pixels before and after, and
+ * what grew is the empty room above and below it.
+ *
+ * ## It presses, it does not read the box
+ *
+ * BH3-A1. The first version of this gate read `getBoundingClientRect().height`
+ * and called that the target, which is the mistake this workspace spent an
+ * evening on in `tokenlab`: a number that stands next to the thing it claims to
+ * measure is not a measurement of it. Proved on this page rather than argued.
+ * With `pointer-events: none` on the control the box is still 24 and a press
+ * reaches 0 of it, and with something drawn over it the box is still 24 and a
+ * press reaches about 20. Both passed the first version.
+ *
+ * So the figure printed on a green run is a press: from a point the control
+ * answers for, `elementFromPoint` is binary searched up and down for the exact
+ * y where the answer stops being the control. The box has to be 24 as well,
+ * because hit testing snaps to device pixels and a 24 pixel box measures 24.98
+ * of press, which would leave about a pixel of slack if the press were the
+ * only rule.
+ *
+ * ## Why one control is the whole finding here
+ *
+ * The slider is not a detail of this page, it is the instrument the page is
+ * about: drag it and the verdict turns over at the threshold the headline
+ * claims. A reader on a phone was being asked to drag a 16 pixel band to reach
+ * the only interactive claim the project makes.
+ *
+ * ## What it asserts
+ *
+ * Every visible interactive element is at least 24 by 24, at three widths,
+ * because a target shrinks with its container. And the slider is among what it
+ * found, by name: a selector that matched nothing would otherwise pass this
+ * gate in silence, which is the failure mode of every gate that counts things.
+ */
+
+import { chromium } from 'playwright'
+
+const { serve, useShared } = await import('./serve.mjs')
+
+const SIZES = [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+]
+
+/* WCAG 2.5.8 AA. The AAA figure is 44, and nothing here is built for a finding
+   the way agentscope's 648 marks were, so 24 is the rule this page has to meet. */
+const MIN = 24
+
+const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="radio"], [role="button"]'
+
+const server = process.env.EVALKIT_URL ? await useShared(process.env.EVALKIT_URL) : await serve()
+const browser = await chromium.launch()
+
+let failed = 0
+const fail = (what, detail) => {
+  failed++
+  console.error(`FAIL  ${what}`)
+  if (detail) console.error(`      ${detail}`)
+}
+
+try {
+  for (const viewport of SIZES) {
+    const page = await browser.newPage({ viewport })
+    await page.goto(server.url, { waitUntil: 'networkidle' })
+
+    /* The verdict says "loading" until main.ts has run, and the controls are
+       laid out beside what it writes, so a measurement taken before that is a
+       measurement of a page still moving. */
+    await page.waitForFunction(() => document.querySelector('[data-verdict]')?.textContent !== 'loading', null, {
+      timeout: 60_000,
+    })
+
+    const seen = await page.evaluate(
+      ([selector, min]) => {
+        /*
+         * BH3-A1. The box is not the target. A control can be 24 pixels tall
+         * and take a press on none of them: `pointer-events: none` leaves the
+         * box exactly where it was, and so does anything drawn over it with a
+         * negative margin. A gate that reads `getBoundingClientRect().height`
+         * passes both, which is this project's own argument against reading a
+         * number that only stands next to the thing it claims to measure.
+         *
+         * So this presses. `elementFromPoint` answers with what a press would
+         * reach, which is why it looks through `pointer-events: none` and
+         * returns whatever is in front. From a point in the middle that the
+         * control does answer for, it binary searches up and down for the
+         * exact y where the answer stops being the control, and reports the
+         * distance between those two edges. A span, not a count of rows:
+         * WCAG asks for 24 CSS pixels and a control whose box starts at a half
+         * pixel has 24 of them across 25 rows.
+         *
+         * Three columns, a quarter, a half and three quarters across, so a
+         * link whose text does not reach the middle of its own box is not
+         * reported as unpressable.
+         *
+         * Both measures have to hold: the box at least 24 and the press at
+         * least 24. The press alone would be a shade too generous, because hit
+         * testing snaps to device pixels and a 24 pixel box measures about
+         * 24.98 of press. The box alone is what this note begins by refusing.
+         *
+         * The control is scrolled to the middle of the viewport first, because
+         * these are viewport coordinates and a control below the fold is at a
+         * point no press can reach. A control taller than the viewport returns
+         * -1 and is reported as unmeasured rather than quietly passed.
+         */
+        /*
+         * Function declarations rather than arrow constants, because one of
+         * these three gates is TypeScript and tsx compiles a named arrow into
+         * a call to an esbuild helper that does not exist in the browser the
+         * body is serialised into. The failure is `__name is not defined` at
+         * the first evaluate, which is a gate that cannot run rather than one
+         * that passes wrongly, but the three files are kept the same shape.
+         */
+        function pressSpan(el) {
+          el.scrollIntoView({ block: 'center', inline: 'center' })
+          const r = el.getBoundingClientRect()
+          if (r.top < 0 || r.bottom > innerHeight) return -1
+          function takes(y) {
+            return [0.25, 0.5, 0.75].some((f) => {
+              const hit = document.elementFromPoint(r.left + r.width * f, y)
+              return !!hit && (hit === el || el.contains(hit))
+            })
+          }
+          const mid = (r.top + r.bottom) / 2
+          if (!takes(mid)) return 0
+          /* A point outside the target, found rather than assumed: the padded
+             inline link's target is its padding box, and a thumb's may be
+             larger than the box the layout gives it. */
+          function outside(dir) {
+            let d = 2
+            while (d < 96 && takes(mid + dir * (r.height / 2 + d))) d *= 2
+            return mid + dir * (r.height / 2 + d)
+          }
+          function edge(to) {
+            let a = mid
+            let b = to
+            for (let i = 0; i < 24; i++) {
+              const m = (a + b) / 2
+              if (takes(m)) a = m
+              else b = m
+            }
+            return a
+          }
+          return Math.round((edge(outside(1)) - edge(outside(-1))) * 100) / 100
+        }
+        return [...document.querySelectorAll(selector)]
+          .map((e) => {
+            const r = e.getBoundingClientRect()
+            const data = e.getAttributeNames().find((a) => a.startsWith('data-'))
+            return {
+              what: e.tagName.toLowerCase() + (e.id ? '#' + e.id : data ? '[' + data + ']' : ''),
+              text: (e.textContent || '').trim().slice(0, 40),
+              w: Math.round(r.width * 10) / 10,
+              h: Math.round(r.height * 10) / 10,
+              span: r.width > 0 && r.height > 0 ? pressSpan(e) : 0,
+              isRange: e.tagName === 'INPUT' && e.type === 'range',
+            }
+          })
+          .filter((x) => x.w > 0 && x.h > 0)
+          .map((x) => ({ ...x, small: x.w < min || x.h < min || x.span < min }))
+      },
+      [CONTROLS, MIN],
+    )
+
+    if (!seen.some((x) => x.isRange)) {
+      fail(
+        `at ${viewport.width}x${viewport.height} this gate did not find the slider`,
+        `It found ${seen.length} controls and none of them is the range input this page is built around, so it is reading the wrong page or the wrong selector. A gate that measures nothing passes.`,
+      )
+      await page.close()
+      continue
+    }
+
+    const small = seen.filter((x) => x.small)
+    if (small.length > 0) {
+      fail(
+        `at ${viewport.width}x${viewport.height}, ${small.length} of ${seen.length} controls are under ${MIN} by ${MIN}`,
+        small
+          .map((x) =>
+            x.span === -1
+              ? `${x.what} is taller than the viewport, so this gate cannot find the edges of its target`
+              : `${x.what} ${x.w} wide and a press reaches it across ${x.span} of its ${x.h} pixels ${JSON.stringify(x.text)}`,
+          )
+          .join('; '),
+      )
+    } else {
+      const smallest = seen.reduce((a, b) => (Math.min(b.w, b.span) < Math.min(a.w, a.span) ? b : a))
+      console.log(
+        `  ok      ${viewport.width}x${viewport.height}  ${seen.length} control${seen.length === 1 ? '' : 's'}, the smallest ${smallest.what} at ${smallest.w} wide and ${smallest.span} of press`,
+      )
+    }
+    await page.close()
+  }
+} finally {
+  await browser.close()
+  server.stop()
+}
+
+if (failed > 0) {
+  console.error('\nA control a thumb cannot hit is a control the page does not have on a phone.')
+  process.exit(1)
+}
+
+console.log(`targets: every control is at least ${MIN} by ${MIN} at ${SIZES.length} widths`)

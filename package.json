@@ -21,7 +21,8 @@
     "capture": "node tools/capture.mjs",
     "check:capture": "node tools/check-capture.mjs",
     "check:claims": "node tools/check-claims.mjs",
-    "check:licence": "node tools/check-licence.mjs"
+    "check:licence": "node tools/check-licence.mjs",
+    "check:targets": "node tools/check-targets.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.13.6",
