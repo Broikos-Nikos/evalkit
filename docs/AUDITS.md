@@ -6,7 +6,7 @@ No audit pass has been run against this project yet. Every finding here was
 raised by a sweep of a class found in another project in the same workspace,
 which is why the identifiers read `ECAP` and `EGRP` rather than a perspective.
 
-**15 findings, 12 closed, 3 open**, across the 0 perspectives that produced them.
+**16 findings, 12 closed, 4 open**, across the 0 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -18,7 +18,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-12 findings, 9 closed.
+13 findings, 9 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -32,6 +32,7 @@ kept here because commit messages cite them like any other.
 | `ESIZE-F1` | low | fixed, tick 227 | The README states a file size that nothing measures, correct today at 10 KB |
 | `ETAP-F1` | low | fixed, tick 256 | Controls shorter than 24 pixels at a phone width |
 | `ESRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on the eleven live pages at tick 257: five have none, and four of those five carry no anchor at all. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
+| `EVERD-F1` | **medium** | open | The verdict sentence is recorded as the empty string, so `check:capture` compares nothing. `src/main.ts` puts the same `data-verdict` attribute on the paragraph and on the scale, and the scale comes first in the document, so `querySelector('[data-verdict]')` returns the paragraph before the script runs and the scale after it. The `dataset.verdict` reads are still right; the `textContent` read in `tools/capture-state.mjs` is not, and `looked.words.verdict` has been `""` in `docs/capture.json`. The only empty field in any of the sixteen capture records in this workspace. Open because the halves cannot ship apart: the selector fix turns `check:capture` red until the record is remade, and a recording needs the memory floor. |
 | `EFF-F1` | low | fixed, tick 226 | npm run capture resolves ffmpeg off PATH and asks for it only after the browser has launched |
 | `EHEAD-F2` | low | fixed, tick 236 | The headline in index.html is held against the build and against nothing else |
 
