@@ -118,6 +118,15 @@ main { max-width: 62rem }
 }
 
 input[type='range'] { width: 100%; accent-color: var(--flame) }
+/*
+ * BH-3. The track is the target: a press anywhere along it moves the thumb, and
+ * measured at 390px this input was a 16px box, against the 24px WCAG 2.5.8 AA
+ * asks for. The height goes on the input rather than the thumb, because
+ * enlarging the thumb would change what the control looks like and this only
+ * changes where it can be hit. Carried from promptcost, where the same defect
+ * was PTAP-F1.
+ */
+input[type='range'] { height: 24px }
 input[type='range']:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px }
 
 .control__value { font-family: var(--mono); font-size: 1.1rem; color: var(--text) }
