@@ -58,7 +58,25 @@ const drift = []
  * A calculation that blows up has to look different from a calculation that
  * declined to answer, because the page prints one of them to a reader.
  */
-const show = (v) => (typeof v === 'number' && !Number.isFinite(v) ? `the number ${String(v)}` : JSON.stringify(v))
+const show = (v) => {
+  /*
+   * At every depth, not only the top one. `EKMUT-F3` was `JSON.stringify`
+   * turning Infinity, NaN and undefined into `null`, so each of them compared
+   * equal to a committed null; the fix handled a value that was itself a
+   * number and left the objects alone. The auditor's break on 2026-12-24: a `z`
+   * of NaN inside `rows[i].mcnemar`, against a committed null, passes the whole
+   * gate, because that comparison stringifies the object. A fix that closes the
+   * top level of a class and leaves the nested one is the same bug with fewer
+   * ways in.
+   */
+  if (typeof v === 'number' && !Number.isFinite(v)) return `the number ${String(v)}`
+  if (v === undefined) return 'nothing at all'
+  if (Array.isArray(v)) return `[${v.map(show).join(',')}]`
+  if (v !== null && typeof v === 'object') {
+    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${show(v[k])}`).join(',')}}`
+  }
+  return JSON.stringify(v)
+}
 const cmp = (path, a, b) => {
   if (show(a) !== show(b)) {
     drift.push(`${path}: committed ${show(a)}, recomputed ${show(b)}`)
@@ -141,6 +159,17 @@ for (const [name, value] of [
     fail(`${name} is ${JSON.stringify(value)}, which is not a date`, 'the page prints it in a sentence a reader is asked to trust')
   } else if (Number.isNaN(Date.parse(value))) {
     fail(`${name} is ${JSON.stringify(value)}, which is shaped like a date and is not one`)
+  } else if (new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) !== value) {
+    /*
+     * Date.parse accepts a day that does not exist and rolls it forward:
+     * 2026-02-30 comes back as 2026-03-02, 2026-04-31 as 2026-05-01, and both
+     * passed this gate. The auditor named it on 2026-12-24. Asking the date to
+     * come back as itself is what rejects them.
+     */
+    fail(
+      `${name} is ${JSON.stringify(value)}, a day that does not exist`,
+      `Date.parse takes it and rolls it to ${new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10)}, so the page would print a date nothing happened on`,
+    )
   }
 }
 if (ISO_DAY.test(String(ev.built)) && ISO_DAY.test(String(ev.source.measuredAt)) && ev.built < ev.source.measuredAt) {

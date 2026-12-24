@@ -6,7 +6,7 @@ No audit pass has been run against this project yet. Every finding here was
 raised by a sweep of a class found in another project in the same workspace,
 which is why the identifiers read `ECAP` and `EGRP` rather than a perspective.
 
-**11 findings, 8 closed, 3 open**, across the 0 perspectives that produced them.
+**13 findings, 10 closed, 3 open**, across the 0 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -91,3 +91,10 @@ The third snapshotted the files after the baseline run rather than before it, so
 The first run against this library regenerated the committed file before checking it, `npm run build:input && npm run check`, which is the right command for mutating a generator and the wrong one for mutating a library. The gate's oracle is the committed `evaluation.json`: overwrite it with the mutated library's own output and the gate compares a mutant against itself. That run reported 81% and 18 survivors, 12 of which were artefacts of the configuration rather than of the gates. Run against the committed file, the same 93 edits give 94% and 6.
 
 So the rule, which is not in the borrowed skill because the skill assumes a test suite rather than a committed answer: regenerate when the mutated code is the generator, and never when the mutated code is what the gate itself imports.
+
+## Auditor, 2026-12-24: a fix that closed the top level of a class
+
+| id | severity | status | what |
+|---|---|---|---|
+| `EKMUT-F4` | low | fixed, tick 247 | `EKMUT-F3` was `JSON.stringify` turning Infinity, NaN and undefined into `null`, so each compared equal to a committed null. The fix handled a value that was itself a number and left the objects alone, and every comparison of a nested object still went through `JSON.stringify`. The auditor's break: a `z` of NaN inside `rows[i].mcnemar`, against a committed null, passes the whole gate. `show` now recurses, and the old one calls those two equal where the new one does not. A fix that closes the top level of a class and leaves the nested one is the same bug with fewer ways in. |
+| `EKMUT-F5` | low | fixed, tick 247 | The date gate asked `Date.parse`, which takes a day that does not exist and rolls it forward: `2026-02-30` comes back as 2026-03-02 and `2026-04-31` as 2026-05-01, and both passed. The date has to come back as itself now. Proven by committing 2026-02-30. |
