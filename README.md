@@ -109,6 +109,7 @@ npm run verify      # the browser gates against one shared server
 | `check:input` | the evaluation being edited under the figures |
 | `check:page` | the page stating a number, or turning over, where the library does not |
 | `check:capture` | the picture above becoming a photograph of a page that no longer exists |
+| `check:targets` | the slider shrinking back under the 24 pixels a thumb needs |
 
 `check:refusal` is the one this project exists to have, and it tests both
 directions. The shipped evaluation produces no `different` verdict at all, so a
