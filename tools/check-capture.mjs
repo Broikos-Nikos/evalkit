@@ -74,7 +74,7 @@ try {
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1280, height: 780 } })
   await page.goto(server.url, { waitUntil: 'domcontentloaded' })
-  await page.waitForFunction(() => document.querySelector('[data-verdict]')?.textContent !== 'loading', null, { timeout: 60_000 })
+  await page.waitForFunction(() => document.querySelector('[data-verdict-sentence]')?.textContent !== 'loading', null, { timeout: 60_000 })
 
   /*
    * The recording ends where the page opens, at the published difference, so no

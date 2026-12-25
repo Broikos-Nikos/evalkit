@@ -48,7 +48,7 @@ export function lookAt() {
   const words = {
     headline: text('[data-headline]'),
     wordmark: text('.wordmark'),
-    verdict: text('[data-verdict]'),
+    verdict: text('[data-verdict-sentence]'),
   }
 
   const slider = document.querySelector('[data-rows]')

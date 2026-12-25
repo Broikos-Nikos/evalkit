@@ -66,7 +66,7 @@ try {
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1400, height: 1200 } })
   await page.goto(server.url, { waitUntil: 'domcontentloaded' })
-  await page.waitForFunction(() => document.querySelector('[data-verdict]')?.textContent !== 'loading', null, { timeout: 60_000 })
+  await page.waitForFunction(() => document.querySelector('[data-verdict-sentence]')?.textContent !== 'loading', null, { timeout: 60_000 })
 
   // innerText, not textContent: the question is what a visitor is looking at,
   // and a figure inside a hidden element is not a claim to anybody.

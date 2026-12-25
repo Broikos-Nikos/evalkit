@@ -70,7 +70,14 @@
           <output class="control__value" data-rows-value></output>
         </label>
 
-        <p class="verdict" data-verdict>loading</p>
+        <!--
+          EVERD-F1. The scale above also carries data-verdict once the script
+          runs, and it comes first in the document, so every reader that asked
+          for [data-verdict] got the scale and read its empty text. This is the
+          hook the instruments ask for: one element, this sentence, and nothing
+          else on the page has it.
+        -->
+        <p class="verdict" data-verdict data-verdict-sentence>loading</p>
         <p class="sayable" data-sayable></p>
       </section>
 

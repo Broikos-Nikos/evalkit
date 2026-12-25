@@ -117,7 +117,7 @@ try {
     await page.waitForTimeout(500)
     throw new Error('CAPTURE_FAIL_AT=start, the seam the failure path is tested through')
   }
-  await page.waitForFunction(() => document.querySelector('[data-verdict]')?.textContent !== 'loading', null, { timeout: 60_000 })
+  await page.waitForFunction(() => document.querySelector('[data-verdict-sentence]')?.textContent !== 'loading', null, { timeout: 60_000 })
 
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), SCROLL)
   await page.waitForTimeout(500)

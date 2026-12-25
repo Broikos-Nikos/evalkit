@@ -82,7 +82,7 @@ try {
     /* The verdict says "loading" until main.ts has run, and the controls are
        laid out beside what it writes, so a measurement taken before that is a
        measurement of a page still moving. */
-    await page.waitForFunction(() => document.querySelector('[data-verdict]')?.textContent !== 'loading', null, {
+    await page.waitForFunction(() => document.querySelector('[data-verdict-sentence]')?.textContent !== 'loading', null, {
       timeout: 60_000,
     })
 
