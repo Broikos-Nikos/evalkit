@@ -8,7 +8,7 @@ audit lists in this workspace are named after, which is why the identifiers read
 three other things: a class swept from another project, a method borrowed from
 outside, and the auditor reading a change before it shipped.
 
-**22 findings, 19 closed, 3 open**, across one sweep, one borrowed method campaign
+**22 findings, 20 closed, 2 open**, across one sweep, one borrowed method campaign
 against two targets and two auditor passes.
 
 Held to the workspace queue this project is built from by
@@ -21,7 +21,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-13 findings, 10 closed.
+13 findings, 11 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -34,7 +34,7 @@ kept here because commit messages cite them like any other.
 | `EPRE-F1` | low | fixed, tick 165 | npm run verify started a server and handed the same missing browser to every gate in turn |
 | `ESIZE-F1` | low | fixed, tick 227 | The README states a file size that nothing measures, correct today at 10 KB |
 | `ETAP-F1` | low | fixed, tick 256 | Controls shorter than 24 pixels at a phone width |
-| `ESRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
+| `ESRC-F1` | medium | fixed, tick 269 | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. Fixed tick 269: the link is written into index.html rather than by the script, because the script sets the footer's textContent and a reader without JavaScript needs it most. Measured at 1280, 390 and 360, the same at all three: the anchor is 242.89 by 17 inline and 242.89 by 26.59 with 0.3rem of vertical padding, which is what carries it over the 24 by 24 of WCAG 2.5.8 AA. Inline and not inline-block, which is semcache's BH3-A2: with the rule stripped inside the page every line of the footer sits exactly where it sits with it, 0 of 5, 6 and 7 moved, and the footer is the same height either way. The footer's text is now inside a `<p>` so the link can be its sibling, and that paragraph's default margin is zeroed: the auditor measured it moving every line of that text down by 12 pixels, 34 from the footer top to 46, and held the push until it was put back. Held by `tools/check-repo-link.mjs` from tick 269, which reads every project page and refuses one whose own repository is not linked in text a reader can see. It was proved by deletion before it was believed: with the anchor gone it names the page, with the anchor inside an HTML comment it names it again, with the anchor emptied of text it says so, and with the page as it ships all seventeen pass. |
 | `EVERD-F1` | **medium** | open | The verdict sentence is recorded as the empty string, so `check:capture` compares nothing. `src/main.ts` puts the same `data-verdict` attribute on the paragraph and on the scale, and the scale comes first in the document, so `querySelector('[data-verdict]')` returns the paragraph before the script runs and the scale after it. The `dataset.verdict` reads are still right; the `textContent` read in `tools/capture-state.mjs` is not, and `looked.words.verdict` has been `""` in `docs/capture.json`. The only empty field in any of the sixteen capture records in this workspace. Open because the halves cannot ship apart: the selector fix turns `check:capture` red until the record is remade, and a recording needs the memory floor. |
 | `EFF-F1` | low | fixed, tick 226 | npm run capture resolves ffmpeg off PATH and asks for it only after the browser has launched |
 | `EHEAD-F2` | low | fixed, tick 236 | The headline in index.html is held against the build and against nothing else |
