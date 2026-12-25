@@ -196,10 +196,11 @@ footer {
  * ESRC-F1. The link to the repository, at the foot of the page.
  *
  * Inline, an anchor is as tall as its text and no more: measured 242.89 by 17
- * at 1280, 390 and 360, under the 24 by 24 WCAG 2.5.8 AA asks for. The padding
- * makes the target and inline-block makes the padding count: 242.89 by 30.06
- * at all three widths. It has its own paragraph, so the 9.59 pixels it adds to
- * the footer move no text.
+ * at 1280, 390 and 360, under the 24 by 24 WCAG 2.5.8 AA asks for. Vertical
+ * padding on the inline box grows the target without touching the line box:
+ * 242.89 by 26.59 with 0.3rem, at all three widths. The control is to strip
+ * the rule inside the page, where every line of the footer stays where it is,
+ * 0 of 5, 6 and 7, and the footer keeps its height.
  */
 .repo a {
   /* inline, not inline-block: BH3-A2 on semcache measured inline-block
