@@ -8,7 +8,7 @@ audit lists in this workspace are named after, which is why the identifiers read
 three other things: a class swept from another project, a method borrowed from
 outside, and the auditor reading a change before it shipped.
 
-**18 findings, 14 closed, 4 open**, across one sweep, one borrowed method campaign
+**22 findings, 19 closed, 3 open**, across one sweep, one borrowed method campaign
 against two targets and two auditor passes.
 
 Held to the workspace queue this project is built from by
@@ -21,7 +21,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-13 findings, 9 closed.
+13 findings, 10 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -104,13 +104,14 @@ So the rule, which is not in the borrowed skill because the skill assumes a test
 | `EKMUT-F4` | low | fixed, tick 247 | `EKMUT-F3` was `JSON.stringify` turning Infinity, NaN and undefined into `null`, so each compared equal to a committed null. The fix handled a value that was itself a number and left the objects alone, and every comparison of a nested object still went through `JSON.stringify`. The auditor's break: a `z` of NaN inside `rows[i].mcnemar`, against a committed null, passes the whole gate. `show` now recurses, and the old one calls those two equal where the new one does not. A fix that closes the top level of a class and leaves the nested one is the same bug with fewer ways in. |
 | `EKMUT-F5` | low | fixed, tick 247 | The date gate asked `Date.parse`, which takes a day that does not exist and rolls it forward: `2026-02-30` comes back as 2026-03-02 and `2026-04-31` as 2026-05-01, and both passed. The date has to come back as itself now. Proven by committing 2026-02-30. |
 
-## Auditor rounds 2 to 4, 2026-12-25: the gate read the box, then hit tested it, and the
-header said no pass had been run
+## Auditor rounds 2 to 6, 2026-12-25: the gate read the box, then hit tested it, the
+header said no pass had been run, and every count was wrong
 
-3 findings, 3 closed.
+4 findings, 4 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
 | `EPRESS-F1` | **medium** | fixed, tick 257 | The tap target gate read `getBoundingClientRect().height` and called that the target, which is the mistake this workspace spent 24 December on in `tokenlab`. The auditor proved it on builds from my own tree: `pointer-events: none` leaves the box at 24 and a press at 0, and something drawn over the control leaves the box at 24 and a press at about 20. Both passed. The gate presses now, binary searching `elementFromPoint` for the y where the answer stops being the control, and the box still has to be 24 because hit testing snaps to device pixels and a 24 pixel box measures 24.98 of press. |
 | `EPRESS-F2` | low | fixed, tick 259 | The gate hit tested the control and called that a press. `elementFromPoint` answers with what a press would reach, which is not what a press does: with `preventDefault` on `pointerdown` and `mousedown` injected into the built page the hit test is unchanged at 24.98 and the control does not move, and the gate stayed green at all three widths. The range inputs now take a real click at each edge of the box and the value has to move both times; the same injection fails at all three widths. Links take no real press, because a press on a link navigates and a gate that leaves the page cannot go on measuring it. |
 | `EHDR-F1` | low | fixed, tick 260 | The audit list opened by saying no audit pass had been run against this project, above the sections recording the borrowed method campaign and the auditor's own pass. It also counted them 'across the 0 perspectives that produced them', which is true under this workspace's taxonomy, where a perspective is a named lens and this project has had none, and reads as nonsense next to a double figure count. The header now says what produced the findings, and counts those. Found by the auditor here and on `gatewaylab`, then swept to `promptcost` and `retrievalbench`: four audit lists carried the sentence and no other one does. |
+| `ECNT-F1` | low | fixed, tick 262 | The header said 18 findings, 14 closed, 4 open and the rows under it were 21, 18 closed and 3 open, and the section counts were out as well. Every count here was prose nobody read: `check-audit-status` matched each row to the queue and never looked at the sentence above them. Found by the auditor across six published lists at once, none of which agreed with itself. The gate computes every count from the rows it stands over now, and fails on a header off by one, a section count off by one, and a row moved between sections. |
