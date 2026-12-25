@@ -6,7 +6,7 @@ No audit pass has been run against this project yet. Every finding here was
 raised by a sweep of a class found in another project in the same workspace,
 which is why the identifiers read `ECAP` and `EGRP` rather than a perspective.
 
-**16 findings, 12 closed, 4 open**, across the 0 perspectives that produced them.
+**17 findings, 13 closed, 4 open**, across the 0 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -31,7 +31,7 @@ kept here because commit messages cite them like any other.
 | `EPRE-F1` | low | fixed, tick 165 | npm run verify started a server and handed the same missing browser to every gate in turn |
 | `ESIZE-F1` | low | fixed, tick 227 | The README states a file size that nothing measures, correct today at 10 KB |
 | `ETAP-F1` | low | fixed, tick 256 | Controls shorter than 24 pixels at a phone width |
-| `ESRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on the eleven live pages at tick 257: five have none, and four of those five carry no anchor at all. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
+| `ESRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
 | `EVERD-F1` | **medium** | open | The verdict sentence is recorded as the empty string, so `check:capture` compares nothing. `src/main.ts` puts the same `data-verdict` attribute on the paragraph and on the scale, and the scale comes first in the document, so `querySelector('[data-verdict]')` returns the paragraph before the script runs and the scale after it. The `dataset.verdict` reads are still right; the `textContent` read in `tools/capture-state.mjs` is not, and `looked.words.verdict` has been `""` in `docs/capture.json`. The only empty field in any of the sixteen capture records in this workspace. Open because the halves cannot ship apart: the selector fix turns `check:capture` red until the record is remade, and a recording needs the memory floor. |
 | `EFF-F1` | low | fixed, tick 226 | npm run capture resolves ffmpeg off PATH and asks for it only after the browser has launched |
 | `EHEAD-F2` | low | fixed, tick 236 | The headline in index.html is held against the build and against nothing else |
@@ -101,10 +101,11 @@ So the rule, which is not in the borrowed skill because the skill assumes a test
 | `EKMUT-F4` | low | fixed, tick 247 | `EKMUT-F3` was `JSON.stringify` turning Infinity, NaN and undefined into `null`, so each compared equal to a committed null. The fix handled a value that was itself a number and left the objects alone, and every comparison of a nested object still went through `JSON.stringify`. The auditor's break: a `z` of NaN inside `rows[i].mcnemar`, against a committed null, passes the whole gate. `show` now recurses, and the old one calls those two equal where the new one does not. A fix that closes the top level of a class and leaves the nested one is the same bug with fewer ways in. |
 | `EKMUT-F5` | low | fixed, tick 247 | The date gate asked `Date.parse`, which takes a day that does not exist and rolls it forward: `2026-02-30` comes back as 2026-03-02 and `2026-04-31` as 2026-05-01, and both passed. The date has to come back as itself now. Proven by committing 2026-02-30. |
 
-## Auditor round 2, 2026-12-25: the gate read the box and called it the target
+## Auditor rounds 2 and 3, 2026-12-25: the gate read the box, then hit tested it
 
-1 finding, 1 closed.
+2 findings, 2 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
 | `EPRESS-F1` | **medium** | fixed, tick 257 | The tap target gate read `getBoundingClientRect().height` and called that the target, which is the mistake this workspace spent 24 December on in `tokenlab`. The auditor proved it on builds from my own tree: `pointer-events: none` leaves the box at 24 and a press at 0, and something drawn over the control leaves the box at 24 and a press at about 20. Both passed. The gate presses now, binary searching `elementFromPoint` for the y where the answer stops being the control, and the box still has to be 24 because hit testing snaps to device pixels and a 24 pixel box measures 24.98 of press. |
+| `EPRESS-F2` | low | fixed, tick 259 | The gate hit tested the control and called that a press. `elementFromPoint` answers with what a press would reach, which is not what a press does: with `preventDefault` on `pointerdown` and `mousedown` injected into the built page the hit test is unchanged at 24.98 and the control does not move, and the gate stayed green at all three widths. The range inputs now take a real click at each edge of the box and the value has to move both times; the same injection fails at all three widths. Links take no real press, because a press on a link navigates and a gate that leaves the page cannot go on measuring it. |
