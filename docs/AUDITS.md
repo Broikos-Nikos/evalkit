@@ -45,6 +45,8 @@ Trail of Bits' `mutation-testing` skill was downloaded to a temporary folder, au
 
 **17 of 23 single edits were caught, 74%.** Of the 6 that survived, 5 cannot be killed by any test against this data and 1 was a real hole.
 
+2 findings, 2 closed.
+
 | id | severity | status | what |
 |---|---|---|---|
 | `EKMUT-F1` | **medium** | fixed, tick 246 | `built: new Date().toISOString().slice(0, 10)` could become `slice(0, 11)` or `slice(1, 10)` and every gate stayed green. The page prints that value in its footer, so a malformed date shipped into a sentence a reader is asked to trust, and nothing in the repository could read it. `check:power` now holds both dates to being dates. |
@@ -76,6 +78,8 @@ The third snapshotted the files after the baseline run rather than before it, so
 
 `src/lib/power.mjs` is the statistics, imported by the generator and by `check:power` both. 93 single edits, **87 caught, 94%**, and the six survivors cannot be killed by any test against this data.
 
+1 finding, 1 closed.
+
 | id | severity | status | what |
 |---|---|---|---|
 | `EKMUT-F3` | **medium** | fixed, tick 246 | `check:power` compared values with `JSON.stringify(a) !== JSON.stringify(b)`, and `JSON.stringify(Infinity)` is the string `null`. So did `NaN`, `-Infinity` and `undefined`: every one compared equal to a committed `null` and the gate called it agreement. Reachable, not theoretical: changing `if (d === 0) return null` to `d === 1` in `nNeeded` leaves the division by zero in place for "tag accuracy", whose delta is exactly 0 and whose committed `nNeeded` is null. The answer is Infinity and the gate read Infinity and null as the same number. It was the one edit of the first 40 that survived, and it survived in the gate rather than in the library. A calculation that blew up now looks different from one that declined to answer, because the page prints one of them to a reader. |
@@ -98,6 +102,8 @@ The first run against this library regenerated the committed file before checkin
 So the rule, which is not in the borrowed skill because the skill assumes a test suite rather than a committed answer: regenerate when the mutated code is the generator, and never when the mutated code is what the gate itself imports.
 
 ## Auditor, 2026-12-24: a fix that closed the top level of a class
+
+2 findings, 2 closed.
 
 | id | severity | status | what |
 |---|---|---|---|
